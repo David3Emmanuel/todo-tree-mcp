@@ -20,7 +20,30 @@ By defining the `PORT` environment variable, the server will boot as an HTTP ser
 3. Open `http://localhost:3001` in your browser.
 4. Log in with your Todo Tree credentials to get your personalized connection URL and configuration block.
 
-### 2. Stdio Mode (Single User)
+### 2. Deployed SSE Mode (No Local Repository Needed)
+If the server has already been deployed to a cloud platform (such as Fly.io, Render, or a VPS), you do not need to clone the repository or run any code locally to connect your AI client.
+
+#### Setup for Clients
+1. Open the public URL of the deployed server in your browser (for example, `https://your-todo-tree-mcp.com`).
+2. Log in with your Todo Tree credentials to access the connector dashboard.
+3. The dashboard will automatically generate the required configuration for your client.
+4. Copy the generated Claude Desktop configuration block.
+5. Open your local Claude Desktop configuration file:
+   * **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+   * **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
+6. Paste the configuration block inside the `mcpServers` object:
+   ```json
+   {
+     "mcpServers": {
+       "todo-tree": {
+         "url": "https://your-todo-tree-mcp.com/sse?token=YOUR_SECURE_TOKEN"
+       }
+     }
+   }
+   ```
+7. Restart your Claude Desktop client.
+
+### 3. Stdio Mode (Single User)
 If no `PORT` is defined, the server runs in standard I/O mode. It uses a static token defined in the environment variables to authenticate all requests.
 
 #### Setup for Claude Desktop
