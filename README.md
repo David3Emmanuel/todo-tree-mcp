@@ -1,17 +1,29 @@
 # todo-tree MCP Server
 
-Exposes your todo-tree task list as MCP tools so any MCP-compatible AI client (Claude Desktop, etc.) can read and manage your tasks.
+Exposes your todo-tree task list as MCP tools so any MCP-compatible AI client (Claude Desktop, etc.) can read and manage your tasks. It supports both stdio transport (default) and SSE (HTTP) transport with dynamic client-side authentication.
 
-## Setup
+## Modes of Operation
 
-```bash
-cd mcp-server
-npm install
-npm run build
-```
+### 1. SSE (HTTP) Mode with Web Portal (Recommended)
+By defining the `PORT` environment variable, the server will boot as an HTTP server supporting Server-Sent Events (SSE). It hosts a web interface allowing non-technical users to easily log in and connect.
 
-## Configuration
+#### Setup
+1. Create a `.env` file based on `.env.example`:
+   ```bash
+   PORT=3001
+   TODO_TREE_API_URL=http://localhost:1337
+   ```
+2. Start the server:
+   ```bash
+   npm start
+   ```
+3. Open `http://localhost:3001` in your browser.
+4. Log in with your Todo Tree credentials to get your personalized connection URL and configuration block.
 
+### 2. Stdio Mode (Single User)
+If no `PORT` is defined, the server runs in standard I/O mode. It uses the global credentials defined in the environment variables to authenticate all requests.
+
+#### Setup for Claude Desktop
 Add to your Claude Desktop config (`claude_desktop_config.json`):
 
 ```json
@@ -21,7 +33,7 @@ Add to your Claude Desktop config (`claude_desktop_config.json`):
       "command": "node",
       "args": ["C:\\Users\\davei\\Desktop\\todo-tree\\mcp-server\\dist\\index.js"],
       "env": {
-        "TODO_TREE_API_URL": "https://todo-tree-backend-production.up.railway.app",
+        "TODO_TREE_API_URL": "http://localhost:1337",
         "TODO_TREE_EMAIL": "you@email.com",
         "TODO_TREE_PASSWORD": "yourpassword"
       }
@@ -30,32 +42,21 @@ Add to your Claude Desktop config (`claude_desktop_config.json`):
 }
 ```
 
-### Environment variables
+## Environment Variables
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `TODO_TREE_API_URL` | Yes | Base URL of the Strapi backend |
-| `TODO_TREE_EMAIL` | Yes | Your account email |
-| `TODO_TREE_PASSWORD` | Yes | Your account password |
-
-The server logs in automatically and re-authenticates if the token expires.
+| `PORT` | No | Port to run in SSE mode. If omitted, runs in stdio mode. |
+| `TODO_TREE_API_URL` | No | Base URL of the Strapi backend (defaults to `http://localhost:1337`). |
+| `TODO_TREE_EMAIL` | No | Global account email (required only for Stdio mode). |
+| `TODO_TREE_PASSWORD` | No | Global account password (required only for Stdio mode). |
 
 ## Development
 
 Run without a build step using `tsx`:
 
 ```bash
-TODO_TREE_API_URL=... TODO_TREE_EMAIL=... TODO_TREE_PASSWORD=... npm run dev
-```
-
-Or point Claude Desktop at the source directly:
-
-```json
-{
-  "command": "npx",
-  "args": ["tsx", "C:\\Users\\davei\\Desktop\\todo-tree\\mcp-server\\src\\index.ts"],
-  "env": { ... }
-}
+PORT=3001 npm run dev
 ```
 
 Test interactively with the MCP Inspector:
@@ -70,11 +71,11 @@ npx @modelcontextprotocol/inspector tsx src/index.ts
 Returns the full task tree as indented text. Each line shows the task ID in brackets, completion status, due date, and child progress. Use the IDs in subsequent tool calls.
 
 ```
-[work] 📁 Work
-  [finish-report] ✅ Finish report
-  [review-pr] ⬜ Review PR — Due: Today
-[buy-groceries] ⬜ Buy groceries — Due: May 30
-[call-dentist] ⭐ Call dentist
+[work] : Work
+  [finish-report] : Finish report
+  [review-pr] : Review PR - Due: Today
+[buy-groceries] : Buy groceries - Due: May 30
+[call-dentist] : Call dentist
 ```
 
 ### `add_task`
