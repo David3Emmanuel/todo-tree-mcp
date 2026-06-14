@@ -21,7 +21,7 @@ By defining the `PORT` environment variable, the server will boot as an HTTP ser
 4. Log in with your Todo Tree credentials to get your personalized connection URL and configuration block.
 
 ### 2. Stdio Mode (Single User)
-If no `PORT` is defined, the server runs in standard I/O mode. It uses the global credentials defined in the environment variables to authenticate all requests.
+If no `PORT` is defined, the server runs in standard I/O mode. It uses a static token defined in the environment variables to authenticate all requests.
 
 #### Setup for Claude Desktop
 Add to your Claude Desktop config (`claude_desktop_config.json`):
@@ -34,8 +34,7 @@ Add to your Claude Desktop config (`claude_desktop_config.json`):
       "args": ["C:\\Users\\davei\\Desktop\\todo-tree\\mcp-server\\dist\\index.js"],
       "env": {
         "TODO_TREE_API_URL": "http://localhost:1337",
-        "TODO_TREE_EMAIL": "you@email.com",
-        "TODO_TREE_PASSWORD": "yourpassword"
+        "TODO_TREE_TOKEN": "your-jwt-token-here"
       }
     }
   }
@@ -48,8 +47,7 @@ Add to your Claude Desktop config (`claude_desktop_config.json`):
 |----------|----------|-------------|
 | `PORT` | No | Port to run in SSE mode. If omitted, runs in stdio mode. |
 | `TODO_TREE_API_URL` | No | Base URL of the Strapi backend (defaults to `http://localhost:1337`). |
-| `TODO_TREE_EMAIL` | No | Global account email (required only for Stdio mode). |
-| `TODO_TREE_PASSWORD` | No | Global account password (required only for Stdio mode). |
+| `TODO_TREE_TOKEN` | No | Static JWT/token (required only for Stdio mode). |
 
 ## Development
 
